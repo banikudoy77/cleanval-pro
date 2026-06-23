@@ -1,0 +1,462 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CleanVal Pro — Cleaning Validation Toolkit</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f7fa;color:#1a1a1a;min-height:100vh}
+.topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:0 1.5rem;display:flex;align-items:center;gap:12px;height:56px;position:sticky;top:0;z-index:50}
+.logo{width:32px;height:32px;background:#1D9E75;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo i{color:#fff;font-size:18px}
+.app-name{font-size:17px;font-weight:600;color:#1a1a1a}
+.version{font-size:11px;background:#E1F5EE;color:#085041;padding:2px 8px;border-radius:10px;font-weight:500}
+.main{display:flex;max-width:1100px;margin:0 auto;padding:1.5rem;gap:1.25rem}
+.sidebar{width:200px;flex-shrink:0}
+.sidebar-nav{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;position:sticky;top:72px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;font-size:13.5px;color:#555;border-left:3px solid transparent;transition:all 0.12s}
+.nav-item:hover{background:#f9fafb;color:#1a1a1a}
+.nav-item.active{background:#E1F5EE;color:#085041;border-left-color:#1D9E75;font-weight:500}
+.nav-item i{font-size:16px;width:18px}
+.content{flex:1;min-width:0}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:1.5rem;margin-bottom:1.25rem}
+.card-title{font-size:15px;font-weight:600;color:#1a1a1a;margin-bottom:3px;display:flex;align-items:center;gap:8px}
+.card-title i{color:#1D9E75;font-size:17px}
+.card-sub{font-size:12.5px;color:#888;margin-bottom:1.25rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+label{font-size:12px;color:#666;font-weight:500}
+input,select{padding:8px 11px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;color:#1a1a1a;background:#fff;font-family:inherit;transition:border-color 0.15s}
+input:focus,select:focus{outline:none;border-color:#1D9E75;box-shadow:0 0 0 3px rgba(29,158,117,0.1)}
+.calc-btn{margin-top:1.25rem;padding:10px;border:none;border-radius:8px;background:#1D9E75;color:#fff;font-size:14px;font-weight:600;cursor:pointer;width:100%;font-family:inherit;transition:background 0.15s}
+.calc-btn:hover{background:#0F6E56}
+.result-box{margin-top:1.25rem;padding:1.1rem;background:#E1F5EE;border-radius:10px;border:1px solid #5DCAA5;display:none}
+.result-box.show{display:block}
+.result-main{font-size:24px;font-weight:700;color:#085041;margin-bottom:3px}
+.result-label{font-size:12px;color:#0F6E56;margin-bottom:14px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.result-item{background:#fff;border-radius:8px;padding:10px 12px;border:1px solid #9FE1CB}
+.result-item .val{font-size:15px;font-weight:600;color:#085041}
+.result-item .lbl{font-size:11px;color:#0F6E56;margin-top:2px}
+.method-tabs{display:flex;gap:6px;margin-bottom:1.1rem}
+.method-tab{padding:6px 14px;border:1px solid #d1d5db;border-radius:20px;background:#fff;font-size:12.5px;color:#666;cursor:pointer;font-family:inherit;transition:all 0.12s}
+.method-tab.active{background:#E1F5EE;border-color:#5DCAA5;color:#085041;font-weight:500}
+.guideline-list{display:flex;flex-direction:column;gap:8px}
+.guideline-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}
+.guideline-header{padding:11px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;background:#f9fafb;transition:background 0.12s}
+.guideline-header:hover{background:#f3f4f6}
+.guideline-badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:10px;background:#E1F5EE;color:#085041;flex-shrink:0}
+.guideline-name{font-size:13.5px;font-weight:500;color:#1a1a1a;flex:1}
+.guideline-body{padding:14px 16px;display:none;font-size:13px;color:#555;line-height:1.7;border-top:1px solid #e5e7eb}
+.guideline-body.open{display:block}
+.guideline-body ul{padding-left:18px;margin-top:8px}
+.guideline-body li{margin-bottom:5px}
+.tag{font-size:11px;padding:3px 9px;border-radius:10px;background:#E6F1FB;color:#185FA5;display:inline-block;margin:3px 2px}
+.equip-table{width:100%;border-collapse:collapse;font-size:13px}
+.equip-table th{text-align:left;padding:9px 12px;font-size:11px;font-weight:600;color:#888;border-bottom:1px solid #e5e7eb;text-transform:uppercase;letter-spacing:0.4px;background:#f9fafb}
+.equip-table td{padding:10px 12px;border-bottom:1px solid #f3f4f6;color:#1a1a1a;vertical-align:middle}
+.equip-table tr:last-child td{border-bottom:none}
+.equip-table tr:hover td{background:#fafafa}
+.status-badge{font-size:11px;padding:3px 9px;border-radius:10px;font-weight:600}
+.status-clean{background:#E1F5EE;color:#085041}
+.status-due{background:#FAEEDA;color:#633806}
+.status-overdue{background:#FCEBEB;color:#501313}
+.add-btn{padding:7px 14px;border:1px solid #1D9E75;border-radius:8px;background:#fff;color:#1D9E75;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:5px;font-family:inherit;font-weight:500;transition:all 0.12s}
+.add-btn:hover{background:#E1F5EE}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:14px;padding:1.5rem;width:420px;border:1px solid #e5e7eb;box-shadow:0 20px 60px rgba(0,0,0,0.15)}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:1.1rem;color:#1a1a1a}
+.modal-form{display:flex;flex-direction:column;gap:10px}
+.modal-actions{display:flex;gap:8px;margin-top:1.1rem}
+.modal-save{flex:1;padding:9px;background:#1D9E75;color:#fff;border:none;border-radius:8px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600}
+.modal-save:hover{background:#0F6E56}
+.modal-cancel{padding:9px 18px;background:#fff;border:1px solid #d1d5db;border-radius:8px;cursor:pointer;font-family:inherit;font-size:14px;color:#555}
+.modal-cancel:hover{background:#f9fafb}
+.field-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f3f4f6}
+.field-row:last-child{border-bottom:none}
+.field-key{font-size:13px;color:#888}
+.field-val{font-size:13px;font-weight:600;color:#1a1a1a}
+.report-btn{padding:9px 16px;border:1px solid #d1d5db;border-radius:8px;background:#fff;font-size:13px;color:#555;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:inherit;transition:all 0.12s}
+.report-btn:hover{background:#f9fafb;border-color:#aaa}
+.empty-state{text-align:center;padding:2.5rem;color:#aaa;font-size:13px}
+.empty-state i{font-size:36px;display:block;margin-bottom:10px;color:#d1d5db}
+.info-note{font-size:12px;color:#0F6E56;background:#E1F5EE;padding:8px 12px;border-radius:7px;margin-top:10px}
+@media(max-width:700px){
+  .main{flex-direction:column;padding:1rem}
+  .sidebar{width:100%}
+  .sidebar-nav{display:flex;overflow-x:auto;border-radius:8px}
+  .nav-item{flex-direction:column;gap:3px;font-size:11px;padding:10px 12px;border-left:none;border-bottom:3px solid transparent;white-space:nowrap}
+  .nav-item.active{border-left:none;border-bottom-color:#1D9E75}
+  .form-grid{grid-template-columns:1fr}
+  .result-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><i class="ti ti-flask"></i></div>
+  <span class="app-name">CleanVal Pro</span>
+  <span class="version">v1.0</span>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <nav class="sidebar-nav" role="navigation" aria-label="App sections">
+      <div class="nav-item active" onclick="showPanel('maco',this)"><i class="ti ti-calculator"></i> MACO Calculator</div>
+      <div class="nav-item" onclick="showPanel('limits',this)"><i class="ti ti-ruler"></i> Acceptance Limits</div>
+      <div class="nav-item" onclick="showPanel('guidelines',this)"><i class="ti ti-book"></i> Guidelines</div>
+      <div class="nav-item" onclick="showPanel('tracker',this)"><i class="ti ti-clipboard-list"></i> Equipment Log</div>
+      <div class="nav-item" onclick="showPanel('report',this)"><i class="ti ti-file-description"></i> Report</div>
+    </nav>
+  </div>
+
+  <div class="content">
+
+    <!-- MACO -->
+    <div id="panel-maco" class="panel active">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-calculator"></i> MACO Calculator</div>
+        <div class="card-sub">Max Allowable Carryover — select your acceptance criterion</div>
+        <div class="method-tabs">
+          <button class="method-tab active" onclick="setMethod('pde',this)">HBEL / PDE</button>
+          <button class="method-tab" onclick="setMethod('ppm',this)">10 ppm</button>
+          <button class="method-tab" onclick="setMethod('dose',this)">0.1% Min Dose</button>
+        </div>
+
+        <div id="m-pde">
+          <div class="form-grid">
+            <div class="form-group"><label>PDE of previous product (mg/day)</label><input type="number" id="pde" placeholder="e.g. 1.5" step="any"></div>
+            <div class="form-group"><label>Max daily dose of next product (mg/day)</label><input type="number" id="mdd" placeholder="e.g. 2000" step="any"></div>
+            <div class="form-group"><label>Batch size of next product (kg)</label><input type="number" id="batch" placeholder="e.g. 200" step="any"></div>
+            <div class="form-group"><label>Shared equipment surface area (cm²)</label><input type="number" id="sa" placeholder="e.g. 5000" step="any"></div>
+            <div class="form-group"><label>Swab area (cm²)</label><input type="number" id="sw" placeholder="e.g. 25" step="any"></div>
+            <div class="form-group"><label>Rinse volume (mL)</label><input type="number" id="rv" placeholder="e.g. 500" step="any"></div>
+          </div>
+        </div>
+
+        <div id="m-ppm" style="display:none">
+          <div class="form-grid">
+            <div class="form-group"><label>Batch size of next product (kg)</label><input type="number" id="p_batch" placeholder="e.g. 200" step="any"></div>
+            <div class="form-group"><label>Shared surface area (cm²)</label><input type="number" id="p_sa" placeholder="e.g. 5000" step="any"></div>
+            <div class="form-group"><label>Swab area (cm²)</label><input type="number" id="p_sw" placeholder="e.g. 25" step="any"></div>
+            <div class="form-group"><label>Rinse volume (mL)</label><input type="number" id="p_rv" placeholder="e.g. 500" step="any"></div>
+          </div>
+        </div>
+
+        <div id="m-dose" style="display:none">
+          <div class="form-grid">
+            <div class="form-group"><label>Min daily dose of previous product (mg/day)</label><input type="number" id="d_min" placeholder="e.g. 10" step="any"></div>
+            <div class="form-group"><label>Batch size of next product (kg)</label><input type="number" id="d_batch" placeholder="e.g. 200" step="any"></div>
+            <div class="form-group"><label>Shared surface area (cm²)</label><input type="number" id="d_sa" placeholder="e.g. 5000" step="any"></div>
+            <div class="form-group"><label>Swab area (cm²)</label><input type="number" id="d_sw" placeholder="e.g. 25" step="any"></div>
+            <div class="form-group"><label>Rinse volume (mL)</label><input type="number" id="d_rv" placeholder="e.g. 500" step="any"></div>
+          </div>
+        </div>
+
+        <button class="calc-btn" onclick="calcMaco()">Calculate MACO</button>
+
+        <div id="maco-result" class="result-box">
+          <div class="result-main" id="maco-val">—</div>
+          <div class="result-label">MACO (mg per equipment train)</div>
+          <div class="result-grid">
+            <div class="result-item"><div class="val" id="r-swab">—</div><div class="lbl">Swab limit (µg/cm²)</div></div>
+            <div class="result-item"><div class="val" id="r-rinse">—</div><div class="lbl">Rinse limit (µg/mL)</div></div>
+            <div class="result-item"><div class="val" id="r-crit">—</div><div class="lbl">Criterion</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCEPTANCE LIMITS -->
+    <div id="panel-limits" class="panel">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-ruler"></i> Acceptance Limit Calculator</div>
+        <div class="card-sub">Recovery-corrected swab and rinse acceptance limits from MACO</div>
+        <div class="form-grid">
+          <div class="form-group"><label>MACO (mg)</label><input type="number" id="al_maco" placeholder="e.g. 15" step="any"></div>
+          <div class="form-group"><label>Total equipment surface area (cm²)</label><input type="number" id="al_sa" placeholder="e.g. 8000" step="any"></div>
+          <div class="form-group"><label>Swab area (cm²)</label><input type="number" id="al_sw" placeholder="e.g. 25" step="any"></div>
+          <div class="form-group"><label>Swab recovery factor (%)</label><input type="number" id="al_swrec" placeholder="e.g. 75" step="any"></div>
+          <div class="form-group"><label>Rinse volume (mL)</label><input type="number" id="al_rv" placeholder="e.g. 500" step="any"></div>
+          <div class="form-group"><label>Rinse recovery factor (%)</label><input type="number" id="al_rvrec" placeholder="e.g. 90" step="any"></div>
+        </div>
+        <button class="calc-btn" onclick="calcLimits()">Calculate Acceptance Limits</button>
+        <div id="limits-result" class="result-box">
+          <div class="result-grid" style="grid-template-columns:1fr 1fr;margin-top:0">
+            <div class="result-item"><div class="val" id="al-swab">—</div><div class="lbl">Swab acceptance limit (µg/cm²)</div></div>
+            <div class="result-item"><div class="val" id="al-rinse">—</div><div class="lbl">Rinse acceptance limit (µg/mL)</div></div>
+          </div>
+          <div class="info-note" id="al-note" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GUIDELINES -->
+    <div id="panel-guidelines" class="panel">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-book"></i> Regulatory Guideline Reference</div>
+        <div class="card-sub">Key requirements from EMA, FDA, PIC/S, and APIC — click to expand</div>
+        <div class="guideline-list" id="guideline-list"></div>
+      </div>
+    </div>
+
+    <!-- EQUIPMENT TRACKER -->
+    <div id="panel-tracker" class="panel">
+      <div class="card">
+        <div class="card-title" style="justify-content:space-between">
+          <span><i class="ti ti-clipboard-list"></i> Equipment Cleaning Log</span>
+          <button class="add-btn" onclick="openModal()"><i class="ti ti-plus"></i> Add record</button>
+        </div>
+        <div class="card-sub">Track cleaning status and intervals for shared manufacturing equipment</div>
+        <div id="tracker-content"></div>
+      </div>
+    </div>
+
+    <!-- REPORT -->
+    <div id="panel-report" class="panel">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-file-description"></i> Cleaning Validation Summary Report</div>
+        <div class="card-sub">Auto-populated from calculations performed in this session</div>
+        <div id="report-content"></div>
+        <div style="display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap">
+          <button class="report-btn" onclick="printReport()"><i class="ti ti-printer"></i> Print / Save as PDF</button>
+          <button class="report-btn" onclick="copyReport()"><i class="ti ti-copy"></i> Copy summary</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title">Add equipment record</div>
+    <div class="modal-form">
+      <div class="form-group"><label>Equipment ID / Name</label><input type="text" id="eq_id" placeholder="e.g. MIX-001 Granulator"></div>
+      <div class="form-group"><label>Previous product manufactured</label><input type="text" id="eq_prod" placeholder="e.g. Amoxicillin 500mg tablets"></div>
+      <div class="form-group"><label>Cleaning agent used</label><input type="text" id="eq_agent" placeholder="e.g. 2% Sodium Lauryl Sulfate"></div>
+      <div class="form-group"><label>Last cleaned date</label><input type="date" id="eq_date"></div>
+      <div class="form-group"><label>Cleaning interval (days)</label><input type="number" id="eq_int" placeholder="e.g. 7"></div>
+      <div class="form-group"><label>Responsible person</label><input type="text" id="eq_person" placeholder="e.g. J. Rahman"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-save" onclick="saveRecord()">Save record</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var method='pde';
+var log=[];
+var session={maco:null,swab:null,rinse:null,crit:null,alSwab:null,alRinse:null};
+
+var guides=[
+  {badge:'EMA 2014',name:'Guideline on Setting Health-Based Exposure Limits',
+   body:'Mandates toxicology-based Health-Based Exposure Limits (HBELs) including Permitted Daily Exposure (PDE) values for cleaning validation of shared manufacturing equipment.',
+   points:['PDE derived using safety factors per ICH Q3C methodology','HBEL-based limits replace traditional 10 ppm and 0.1% dose criteria where applicable','Requires documentation of PDE derivation by a qualified toxicologist','Applies to all shared equipment in multi-product pharmaceutical facilities','Most stringent criterion (HBEL, 10 ppm, 0.1% dose) must be applied'],
+   tags:['HBEL','PDE','Toxicology','Multi-product','ICH Q3C']},
+  {badge:'FDA 1993',name:"Guide to Inspections of Cleaning Validation",
+   body:"The FDA's cleaning validation guide defines regulatory expectations for establishing, validating, and documenting cleaning procedures.",
+   points:['Written SOPs required for all equipment cleaning procedures','Validation must address worst-case product and equipment combinations','Analytical methods must be validated: specificity, sensitivity, LOD, LOQ required','Visual inspection alone is insufficient — chemical residue limits must be established','Challenge studies and hold-time studies must be documented'],
+   tags:['Written procedures','Analytical methods','LOD/LOQ','Worst-case','Hold time']},
+  {badge:'PIC/S PI 006',name:'Recommendation on Cleaning Validation',
+   body:'Harmonized guidance adopted across PIC/S member countries. Aligns with the EMA HBEL approach and defines practical validation strategies.',
+   points:['Worst-case approach required for equipment grouping and product selection','Bracketing and matrixing may be applied with documented scientific justification','Cleaning agent residues must be considered alongside product residues','Dirty hold time and clean hold time studies are required','Validated analytical methods mandatory for residue detection'],
+   tags:['Worst-case','Bracketing','Hold time','Cleaning agents','Harmonization']},
+  {badge:'APIC 2016',name:'Guidance on Aspects of Cleaning Validation in API Plants',
+   body:'Focused on Active Pharmaceutical Ingredient manufacturers. Provides detailed methodologies for MACO calculation and acceptance limit derivation.',
+   points:['Three criteria evaluated: therapeutic dose (HBEL/PDE), 10 ppm, visual — most stringent applied','Dedicated equipment may be exempt with scientific justification','Rinse and swab sampling strategies must be defined, justified, and validated','Equipment train concept: MACO based on total shared surface area','Recovery studies for each sampling method and surface material required'],
+   tags:['API','Equipment train','Three criteria','Sampling','Recovery studies']}
+];
+
+function renderGuides(){
+  document.getElementById('guideline-list').innerHTML=guides.map(function(g,i){
+    return '<div class="guideline-card">'+
+      '<div class="guideline-header" onclick="toggleG('+i+')">'+
+        '<span class="guideline-badge">'+g.badge+'</span>'+
+        '<span class="guideline-name">'+g.name+'</span>'+
+        '<i class="ti ti-chevron-down" style="font-size:14px;color:#aaa"></i>'+
+      '</div>'+
+      '<div class="guideline-body" id="gb'+i+'">'+
+        '<p style="margin-bottom:10px">'+g.body+'</p>'+
+        '<ul>'+g.points.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul>'+
+        '<div style="margin-top:12px">'+g.tags.map(function(t){return '<span class="tag">'+t+'</span>';}).join('')+'</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function toggleG(i){
+  var b=document.getElementById('gb'+i);
+  b.classList.toggle('open');
+}
+
+function showPanel(name,el){
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
+  document.getElementById('panel-'+name).classList.add('active');
+  el.classList.add('active');
+  if(name==='report') renderReport();
+}
+
+function setMethod(m,el){
+  method=m;
+  document.querySelectorAll('.method-tab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  document.getElementById('m-pde').style.display=m==='pde'?'block':'none';
+  document.getElementById('m-ppm').style.display=m==='ppm'?'block':'none';
+  document.getElementById('m-dose').style.display=m==='dose'?'block':'none';
+}
+
+function calcMaco(){
+  var maco,swab,rinse,crit;
+  if(method==='pde'){
+    var pde=parseFloat(document.getElementById('pde').value);
+    var mdd=parseFloat(document.getElementById('mdd').value);
+    var batch=parseFloat(document.getElementById('batch').value)*1000;
+    var sa=parseFloat(document.getElementById('sa').value);
+    var rv=parseFloat(document.getElementById('rv').value);
+    if([pde,mdd,batch,sa,rv].some(isNaN)){alert('Please fill all fields.');return;}
+    maco=(pde/mdd)*batch;
+    swab=(maco/sa)*1000;
+    rinse=(maco/rv)*1000;
+    crit='HBEL/PDE';
+  } else if(method==='ppm'){
+    var batch=parseFloat(document.getElementById('p_batch').value)*1000000;
+    var sa=parseFloat(document.getElementById('p_sa').value);
+    var rv=parseFloat(document.getElementById('p_rv').value);
+    if([batch,sa,rv].some(isNaN)){alert('Please fill all fields.');return;}
+    maco=batch*0.000001*10;
+    swab=(maco/sa)*1000;
+    rinse=(maco/rv)*1000;
+    crit='10 ppm';
+  } else {
+    var dmin=parseFloat(document.getElementById('d_min').value);
+    var batch=parseFloat(document.getElementById('d_batch').value)*1000;
+    var sa=parseFloat(document.getElementById('d_sa').value);
+    var rv=parseFloat(document.getElementById('d_rv').value);
+    if([dmin,batch,sa,rv].some(isNaN)){alert('Please fill all fields.');return;}
+    maco=dmin*0.001*batch;
+    swab=(maco/sa)*1000;
+    rinse=(maco/rv)*1000;
+    crit='0.1% Min Dose';
+  }
+  document.getElementById('maco-val').textContent=maco.toFixed(4)+' mg';
+  document.getElementById('r-swab').textContent=swab.toFixed(4);
+  document.getElementById('r-rinse').textContent=rinse.toFixed(4);
+  document.getElementById('r-crit').textContent=crit;
+  document.getElementById('maco-result').classList.add('show');
+  session.maco=maco.toFixed(4)+' mg';
+  session.swab=swab.toFixed(4)+' µg/cm²';
+  session.rinse=rinse.toFixed(4)+' µg/mL';
+  session.crit=crit;
+}
+
+function calcLimits(){
+  var maco=parseFloat(document.getElementById('al_maco').value);
+  var sa=parseFloat(document.getElementById('al_sa').value);
+  var swrec=parseFloat(document.getElementById('al_swrec').value)/100;
+  var rv=parseFloat(document.getElementById('al_rv').value);
+  var rvrec=parseFloat(document.getElementById('al_rvrec').value)/100;
+  if([maco,sa,swrec,rv,rvrec].some(isNaN)){alert('Please fill all fields.');return;}
+  var slimit=(maco/sa)*(1/swrec)*1000;
+  var rlimit=(maco/rv)*(1/rvrec)*1000;
+  document.getElementById('al-swab').textContent=slimit.toFixed(4)+' µg/cm²';
+  document.getElementById('al-rinse').textContent=rlimit.toFixed(4)+' µg/mL';
+  document.getElementById('al-note').textContent='Recovery-corrected. Swab recovery: '+Math.round(swrec*100)+'% | Rinse recovery: '+Math.round(rvrec*100)+'%';
+  document.getElementById('limits-result').classList.add('show');
+  session.alSwab=slimit.toFixed(4)+' µg/cm²';
+  session.alRinse=rlimit.toFixed(4)+' µg/mL';
+}
+
+function openModal(){document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+function saveRecord(){
+  var id=document.getElementById('eq_id').value.trim();
+  var date=document.getElementById('eq_date').value;
+  if(!id||!date){alert('Equipment ID and date are required.');return;}
+  var interval=parseInt(document.getElementById('eq_int').value)||7;
+  var cleaned=new Date(date);
+  var due=new Date(cleaned);
+  due.setDate(due.getDate()+interval);
+  var today=new Date();
+  var days=Math.ceil((due-today)/(86400000));
+  var status=days<0?'overdue':days<=2?'due':'clean';
+  log.push({
+    id:id,
+    prod:document.getElementById('eq_prod').value.trim()||'—',
+    agent:document.getElementById('eq_agent').value.trim()||'—',
+    date:date,
+    interval:interval,
+    person:document.getElementById('eq_person').value.trim()||'—',
+    status:status,
+    due:due.toISOString().split('T')[0]
+  });
+  closeModal();
+  renderTracker();
+  ['eq_id','eq_prod','eq_agent','eq_date','eq_int','eq_person'].forEach(function(f){document.getElementById(f).value='';});
+}
+
+function renderTracker(){
+  var el=document.getElementById('tracker-content');
+  if(!log.length){
+    el.innerHTML='<div class="empty-state"><i class="ti ti-clipboard"></i>No equipment records yet.<br>Add your first record above.</div>';
+    return;
+  }
+  var sl={clean:'status-clean',due:'status-due',overdue:'status-overdue'};
+  var ll={clean:'Clean',due:'Due soon',overdue:'Overdue'};
+  el.innerHTML='<table class="equip-table"><thead><tr><th>Equipment</th><th>Prev. Product</th><th>Cleaning Agent</th><th>Last Cleaned</th><th>Next Due</th><th>Status</th><th>Person</th></tr></thead><tbody>'+
+    log.map(function(e){
+      return '<tr><td style="font-weight:600">'+e.id+'</td><td>'+e.prod+'</td><td>'+e.agent+'</td><td>'+e.date+'</td><td>'+e.due+'</td><td><span class="status-badge '+sl[e.status]+'">'+ll[e.status]+'</span></td><td>'+e.person+'</td></tr>';
+    }).join('')+'</tbody></table>';
+}
+
+function renderReport(){
+  var now=new Date().toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric'});
+  var rows=[
+    ['Report date',now],
+    ['MACO calculated',session.maco||'Not yet calculated'],
+    ['Acceptance criterion',session.crit||'—'],
+    ['Swab limit (MACO-based)',session.swab||'—'],
+    ['Rinse limit (MACO-based)',session.rinse||'—'],
+    ['Swab acceptance limit (corrected)',session.alSwab||'—'],
+    ['Rinse acceptance limit (corrected)',session.alRinse||'—'],
+    ['Equipment records logged',log.length+' records'],
+    ['Guidelines referenced','EMA 2014, FDA 1993, PIC/S PI 006, APIC 2016'],
+    ['Tool','CleanVal Pro v1.0 — sterileinsight.blogspot.com']
+  ];
+  document.getElementById('report-content').innerHTML=rows.map(function(r){
+    return '<div class="field-row"><span class="field-key">'+r[0]+'</span><span class="field-val">'+r[1]+'</span></div>';
+  }).join('');
+}
+
+function printReport(){
+  renderReport();
+  window.print();
+}
+
+function copyReport(){
+  renderReport();
+  var rows=document.querySelectorAll('.field-row');
+  var text='CleanVal Pro — Cleaning Validation Summary\n'+'='.repeat(44)+'\n'+
+    Array.from(rows).map(function(r){
+      return r.querySelector('.field-key').textContent+': '+r.querySelector('.field-val').textContent;
+    }).join('\n');
+  navigator.clipboard.writeText(text).then(function(){alert('Summary copied to clipboard!');});
+}
+
+renderGuides();
+renderTracker();
+</script>
+</body>
+</html>
